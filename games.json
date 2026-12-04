@@ -1,0 +1,12 @@
+{
+  "games": [
+    {
+      "id": "land-classics",
+      "title": "Land Classics (14-in-1 Suite)",
+      "category": "Strategy Suite",
+      "players": "1-4P / Online",
+      "description": "Nine Men's Morris, Bagh-Chal, Aadu Puli Aattam, Pallanguzhi, Oware, Ashta Chamma, Pachisi & more.",
+      "path": "./land-classics/"
+    }
+  ]
+}

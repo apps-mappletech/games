@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MappleTech Games</title>
+  <style>
+    :root {
+      --bg: #161310;
+      --card: #241e19;
+      --border: #4a3b2c;
+      --accent: #e07a38;
+      --gold: #f5b942;
+      --text: #f7f2e7;
+      --muted: #b8aa96;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 24px 20px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #211a14 0%, var(--bg) 100%);
+    }
+    header h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .controls {
+      max-width: 1040px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    input[type="search"] {
+      flex: 1 1 240px;
+      max-width: 380px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .cat-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .cat-btn.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    main { max-width: 1040px; margin: 0 auto; padding: 20px 18px 48px; }
+    h2 { font-size: 18px; color: var(--gold); margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #362c23;
+      color: var(--muted);
+    }
+    .fav-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 3px 8px;
+      line-height: 1.2;
+    }
+    .fav-btn.active { color: var(--gold); border-color: var(--gold); background: rgba(245, 185, 66, 0.12); }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .play-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .play-btn:hover { filter: brightness(1.08); }
+    .empty { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MappleTech Games</h1>
+    <p>Classic &amp; original web games — tap ★ to pin favorites to your home screen</p>
+  </header>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search games..." />
+    <div id="cats" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+  </div>
+
+  <main>
+    <section id="fav-section" style="display:none;">
+      <h2>★ Home Favorites</h2>
+      <div id="fav-grid" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>All Games &amp; Suites</h2>
+      <div id="all-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const FAV_KEY = "mappletech_home_favorites_v1";
+    let games = [];
+    let activeCat = "All";
+    let query = "";
+
+    function loadFavs() {
+      try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); }
+      catch { return new Set(); }
+    }
+    function saveFavs(set) {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...set]));
+    }
+    function toggleFav(id) {
+      const favs = loadFavs();
+      if (favs.has(id)) favs.delete(id); else favs.add(id);
+      saveFavs(favs);
+      render();
+    }
+
+    function makeCard(g, isFav) {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="badge">${g.category} • ${g.players}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" title="${isFav ? "Remove from Home Favorites" : "Pin to Home Favorites"}">${isFav ? "★" : "☆"}</button>
+          </div>
+          <h3>${g.title}</h3>
+          <p>${g.description}</p>
+        </div>
+        <a class="play-btn" href="${g.path}">Play Now</a>
+      `;
+      el.querySelector(".fav-btn").addEventListener("click", () => toggleFav(g.id));
+      return el;
+    }
+
+    function renderCats() {
+      const catsEl = document.getElementById("cats");
+      catsEl.innerHTML = "";
+      const cats = ["All", ...new Set(games.map(g => g.category))];
+      for (const c of cats) {
+        const b = document.createElement("button");
+        b.className = "cat-btn" + (c === activeCat ? " active" : "");
+        b.textContent = c;
+        b.onclick = () => { activeCat = c; renderCats(); render(); };
+        catsEl.appendChild(b);
+      }
+    }
+
+    function render() {
+      const favs = loadFavs();
+      const favSec = document.getElementById("fav-section");
+      const favGrid = document.getElementById("fav-grid");
+      const allGrid = document.getElementById("all-grid");
+
+      const favGames = games.filter(g => favs.has(g.id));
+      favSec.style.display = favGames.length ? "block" : "none";
+      favGrid.innerHTML = "";
+      for (const g of favGames) favGrid.appendChild(makeCard(g, true));
+
+      const filtered = games.filter(g => {
+        if (activeCat !== "All" && g.category !== activeCat) return false;
+        if (query && !(g.title + " " + g.description).toLowerCase().includes(query)) return false;
+        return true;
+      });
+      allGrid.innerHTML = "";
+      if (!filtered.length) {
+        allGrid.innerHTML = '<p class="empty">No matching games found.</p>';
+        return;
+      }
+      for (const g of filtered) allGrid.appendChild(makeCard(g, favs.has(g.id)));
+    }
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      query = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    fetch("games.json")
+      .then(r => r.json())
+      .then(data => { games = data.games || []; renderCats(); render(); })
+      .catch(() => { document.getElementById("all-grid").innerHTML = '<p class="empty">Could not load games.json</p>'; });
+  </script>
+</body>
+</html>
