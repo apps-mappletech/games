@@ -7,6 +7,46 @@
       "players": "1-4P / Online",
       "description": "Nine Men's Morris, Bagh-Chal, Aadu Puli Aattam, Pallanguzhi, Oware, Ashta Chamma, Pachisi & more.",
       "path": "./land-classics/"
+    },
+    {
+      "id": "just-sprouts",
+      "title": "Just Sprouts (100-in-1)",
+      "category": "Kids & Toddlers",
+      "players": "1P",
+      "description": "100 gentle early-learning, cause-and-effect, ABC, colors, and creative play games.",
+      "path": "./just-sprouts/"
+    },
+    {
+      "id": "brainy-kids",
+      "title": "Brainy Kids (100-in-1)",
+      "category": "Kids Learning",
+      "players": "1P",
+      "description": "100 math, logic, memory, puzzles, and phonics brain-boosting games.",
+      "path": "./brainy-kids/"
+    },
+    {
+      "id": "iq-arena",
+      "title": "IQ Arena (100-in-1)",
+      "category": "Brain & Logic",
+      "players": "1P",
+      "description": "100 logic puzzles, pattern challenges, spatial reasoning, and IQ games.",
+      "path": "./iq-arena/"
+    },
+    {
+      "id": "teen-arcade",
+      "title": "Teen Arcade (100-in-1)",
+      "category": "Arcade",
+      "players": "1P",
+      "description": "100 fast-paced reflex, action, endless runner, and arcade challenges.",
+      "path": "./teen-arcade/"
+    },
+    {
+      "id": "turbo-party",
+      "title": "Turbo Party (100-in-1)",
+      "category": "Party & Action",
+      "players": "1-4P",
+      "description": "100 quick-fire party, reaction, and multiplayer mini-games.",
+      "path": "./turbo-party/"
     }
   ]
 }
